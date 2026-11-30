@@ -507,7 +507,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .sorerow .nm{width:80px;font-size:14px;font-weight:500}
 .sorerow .choices{gap:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.gram-hint{margin:-6px 0 14px;font-size:13px;color:var(--ink-2)}
 .ci-dl>div.ci-note{display:block}
 .ci-dl .ci-note dd{margin:6px 0 0;text-align:left;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 

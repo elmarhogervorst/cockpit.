@@ -93,7 +93,7 @@ VIEWS.nutrition=function(){
       +'</div>'
       +(tg.set&&tg.note?'<p class="tg-src">'+esc(tg.note)+'</p>':''))
     +(future?'':flagHtml(date))
-    +(future&&!ms.length?'':'<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px"><div class="kicker">'+(date===today?'Heute gegessen':'Gegessen am '+esc(shortDate(date)))+'</div><span style="font-size:13px;color:var(--ink-2)">'+ms.length+(ms.length===1?' Eintrag':' Einträge')+'</span></div><p class="gram-hint">Alle Angaben in Gramm, nur die Kalorien in kcal.</p>'+list+'</section>');
+    +(future&&!ms.length?'':'<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px"><div class="kicker">'+(date===today?'Heute gegessen':'Gegessen am '+esc(shortDate(date)))+'</div><span style="font-size:13px;color:var(--ink-2)">'+ms.length+(ms.length===1?' Eintrag':' Einträge')+'</span></div>'+list+'</section>');
 };
 
 const nutDate=()=>UI.nutDate||TODAY();
