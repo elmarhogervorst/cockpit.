@@ -122,8 +122,11 @@ def run(rows, today, label, full):
         ptxt = page.inner_text("#view")
         check("Plan zeigt keine Vorlagen", "vorlage" not in ptxt.lower() and "preset" not in ptxt.lower() and page.locator("#presets-card").count() == 0, ptxt[:200])
         check("Plan: alter Vorlagen-Eintrag ist nicht gesperrt (Übungen bearbeitbar)", page.locator('#view [data-bind="pe-set"]').count() > 0 and not page.locator("#pe-name").is_disabled())
+        check("Plan: keine Auswahl „Gilt für“ (nur diese Woche / wiederholen) mehr", not any(w in ptxt for w in ("Gilt für", "Nur diese Woche", "Wiederholen", "Wochen")) and page.locator('[data-act="plan-scope"],[data-act="rep-inc"],#rep-n').count() == 0, ptxt[:300])
+        none_before = page.locator("#view .daychips .dc.none").count()
         page.fill("#pe-name", "Push neu"); page.wait_for_timeout(100)
         page.locator('#view [data-act="plan-save"]').click(); page.wait_for_timeout(300)
+        check("Plan: Speichern wirkt nur auf den gewählten Tag (andere Tage unverändert)", page.locator("#view .daychips .dc.none").count() == none_before and page.locator("#view .daychips .dc", has_text="Push neu").count() == 1)
         check("Plan: Speichern ohne Vorlage klappt", "Push neu" in page.inner_text("#view"))
         # 2b2. Aufwärmsatz: kein Erklärtext mehr in Plan und Einheiten, die Zeile zeigt weiter „AW“
         page.locator('#view [data-act="pe-warm-add"]').first.click(); page.wait_for_timeout(200)
