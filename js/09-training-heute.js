@@ -103,7 +103,6 @@ function todayView(){
       const kOpen=fin?exResult(ex):'Plan '+exSummary({sets:psets,timed:ex.timed});
       const kClosed=fin?kOpen:kOpen+(done?' · '+done+'/'+work.length+' fertig':'');
       const rows=ex.sets.map((s,j)=>setRowHtml(ex,s,i,j,lock)).join('');
-      const anyWarm=ex.sets.some(s=>s.warmup&&!s.removed);
       const grip=lock||w.exercises.length<2?'':'<button type="button" class="exdrag" data-drag="'+i+'" aria-label="'+esc(ex.name)+' verschieben" title="Zum Verschieben ziehen (oder Pfeil hoch/runter)">'+I.grip+'</button>';
       return '<article class="exc'+(open?' open':'')+(grip?' sortable':'')+'" data-i="'+i+'"><div class="exhw">'+grip+'<button type="button" class="exh" data-act="ex-toggle" data-i="'+i+'" aria-expanded="'+open+'">'
         +'<span><span class="h3">'+esc(ex.name)+'</span><span class="kicker" data-ko="'+esc(kOpen)+'" data-kc="'+esc(kClosed)+'">'+esc(open?kOpen:kClosed)+'</span></span>'
@@ -111,7 +110,7 @@ function todayView(){
         +'<div class="exfold"><div class="exin"'+(open?'':' inert')+'><div class="exbody"><div class="sethead"><span>Satz</span><span class="c-plan">Plan</span><span>kg</span><span>'+(ex.timed?'Sek':'Wdh')+'</span><span>RPE</span><span>Fertig</span><span></span></div>'+rows
         +(lock?'':'<div class="addset" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="set-add" data-i="'+i+'">+ Satz hinzufügen</button>'
         +'<button type="button" class="btn sm" data-act="warm-add" data-i="'+i+'">+ Aufwärmsatz</button></div>')
-        +(anyWarm?'<p class="awnote">AW = Aufwärmsatz. Statt RPE steht der Anteil am Arbeitsgewicht. Aufwärmsätze zählen nicht zu Volumen und Sätzen.</p>':'')+'</div></div></div></article>';
+        +'</div></div></div></article>';
     }).join('');
     const mm=si.logged?planMismatch(date):null;
     const note=mm?'<section class="card syncnote"><div><b>Plan und Einheit weichen ab.</b> '+esc(mm.txt)+' Hier sind schon Sätze eingetragen, deshalb bleibt die Einheit unverändert.</div>'

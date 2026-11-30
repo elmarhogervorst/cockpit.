@@ -125,6 +125,16 @@ def run(rows, today, label, full):
         page.fill("#pe-name", "Push neu"); page.wait_for_timeout(100)
         page.locator('#view [data-act="plan-save"]').click(); page.wait_for_timeout(300)
         check("Plan: Speichern ohne Vorlage klappt", "Push neu" in page.inner_text("#view"))
+        # 2b2. Aufwärmsatz: kein Erklärtext mehr in Plan und Einheiten, die Zeile zeigt weiter „AW“
+        page.locator('#view [data-act="pe-warm-add"]').first.click(); page.wait_for_timeout(200)
+        check("Plan: Aufwärmsatz zeigt „AW“, aber keinen Erklärtext", page.locator("#view .sn.aw").count() > 0 and "Aufwärmsatz. Im Training" not in page.inner_text("#view") and page.locator(".awnote").count() == 0)
+        page.locator('#view [data-act="plan-save"]').click(); page.wait_for_timeout(300)
+        page.locator("#view .seg button", has_text="Einheiten").first.click(); page.wait_for_timeout(300)
+        page.locator("#view .exh").first.click(); page.wait_for_timeout(300)
+        check("Einheiten: Aufwärmsatz zeigt „AW“, aber keinen Erklärtext", page.locator("#view .sn.aw").count() > 0 and "AW = Aufwärmsatz" not in page.inner_text("#view") and page.locator(".awnote").count() == 0)
+        page.locator("#view .seg button", has_text="Plan").first.click(); page.wait_for_timeout(300)
+        page.locator('#view [data-act="pe-set-rm"]').first.click(); page.wait_for_timeout(200)
+        page.locator('#view [data-act="plan-save"]').click(); page.wait_for_timeout(300)
         # 2c. Plan: Reihenfolge der Übungen per Griff (Tastatur und Ziehen), wie in Einheiten
         names = lambda: page.evaluate("[...document.querySelectorAll('#pe-list .pex select')].map(s=>s.selectedOptions[0].textContent)")
         check("Plan: mit einer Übung gibt es keinen Griff", page.locator("#pe-list .exdrag").count() == 0 and page.locator('[data-act="pe-up"],[data-act="pe-down"]').count() == 0)

@@ -260,7 +260,6 @@ textarea.field{resize:vertical;min-height:84px}
 .setrow.skipped .pl{text-decoration:line-through;opacity:.7}
 .setrow .skiptxt{grid-column:span 3;font-size:13px;color:var(--ink-2)}
 .setrow .rst{grid-column:span 2;justify-self:end}
-.awnote{font-size:12px;color:var(--ink-2);margin-top:10px;line-height:1.45}
 @media (max-width:600px){
   .exc.sortable .exh{padding-left:44px}.exdrag{left:6px}
   .exc .exh{padding:18px}.exc .exbody{padding:4px 14px 18px}
