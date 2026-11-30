@@ -57,9 +57,6 @@ function subscribe(){
   on(DB.collection('exercises'),'exercises',s=>{
     S.exercises=s.docs.map(d=>Object.assign({id:d.id},clone(d.data()))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
   });
-  on(DB.collection('presets'),'presets',s=>{
-    S.presets=s.docs.map(d=>Object.assign({id:d.id},clone(d.data()))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
-  });
   DB.collection('wissen').onSnapshot(s=>{
     const next={};s.docs.forEach(d=>{next[d.id]=clone(d.data());});
     S.wissen=next;UI.wErr=false;

@@ -83,7 +83,7 @@ function clearPlan(date){
   saveDay(date,Object.assign({plan:null},extra));
 }
 function maybeResetPlanDraft(){
-  if(UI.planDirty||UI.editingPreset||!UI.planDraft)return;
+  if(UI.planDirty||!UI.planDraft)return;
   if(JSON.stringify(planFor(UI.planDate||TODAY()))!==UI.planBase)UI.planDraft=null;
 }
 function virtualWorkout(pd){

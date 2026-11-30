@@ -22,14 +22,13 @@ def synthetic():
     ex = lambda i, n, g: {"collection": "exercises", "id": i, "data": {"name": n, "group": g, "desc": "", "timed": False}}
     sets = lambda kg, reps, n=3: [{"kg": kg, "reps": reps} for _ in range(n)]
     def plan(d, kind, name, exercises):
-        return {"day": dow[d.weekday()], "kind": kind, "name": name, "exercises": exercises, "presetId": None, "source": "own", "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}
+        return {"day": dow[d.weekday()], "kind": kind, "name": name, "exercises": exercises, "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}
     bench = {"exerciseId": "bank", "name": "Bankdrücken", "sets": sets(60, 8), "timed": False}
     rows = [
         {"collection": "profile", "id": "main", "data": {"sex": "male", "age": 30, "height": 180, "goalWeight": 85, "goal": "build", "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}},
         {"collection": "targets", "id": "main", "data": {"waterGoalMl": 3000}},
         ex("bank", "Bankdrücken", "Brust"), ex("rudern", "Rudern", "Rücken"), ex("kniebeuge", "Kniebeuge", "Beine"),
-        {"collection": "presets", "id": "push", "data": {"name": "Push", "order": 1, "exercises": [bench]}},
-        {"collection": "days", "id": iso(today), "data": {"date": iso(today), "plan": plan(today, "training", "Push", [bench]), "targets": {"kcal": 2500, "protein": 150, "carbs": 300, "fat": 80}, "waterMl": 500,
+        {"collection": "days", "id": iso(today), "data": {"date": iso(today), "plan": dict(plan(today, "training", "Push", [bench]), source="preset", presetId="push"), "targets": {"kcal": 2500, "protein": 150, "carbs": 300, "fat": 80}, "waterMl": 500,
             "meals": [{"id": "m1", "name": "Haferflocken", "at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"), "kcal": 400, "protein": 15, "carbs": 60, "fat": 8},
             # so legt die Datenbankfunktion log_meal einen Eintrag mit Zutaten an (siehe supabase/migrations/0003)
             {"id": "m9f78c1bdeb", "name": "Kartoffeln mit Hähnchen", "at": "2026-10-23T21:14:43.614Z", "kcal": 394, "protein": 39, "carbs": 50, "fat": 3.8,
@@ -117,6 +116,15 @@ def run(rows, today, label, full):
             page.click(f'#nav button[data-tab="{tab}"]'); page.wait_for_timeout(250)
             txt = page.inner_text("#view")
             check(f"Reiter {name} zeichnet Inhalt", len(txt) > 40 and "Lade deine Daten" not in txt and "Keine Verbindung" not in txt, txt[:120])
+        # 2b. Plan: keine Vorlagen mehr; ein alter Eintrag mit source "preset" ist ganz normal änderbar
+        page.click('#nav button[data-tab="training"]')
+        page.locator("#view .seg button", has_text="Plan").first.click(); page.wait_for_timeout(250)
+        ptxt = page.inner_text("#view")
+        check("Plan zeigt keine Vorlagen", "vorlage" not in ptxt.lower() and "preset" not in ptxt.lower() and page.locator("#presets-card").count() == 0, ptxt[:200])
+        check("Plan: alter Vorlagen-Eintrag ist nicht gesperrt (Übungen bearbeitbar)", page.locator('#view [data-bind="pe-set"]').count() > 0 and not page.locator("#pe-name").is_disabled())
+        page.fill("#pe-name", "Push neu"); page.wait_for_timeout(100)
+        page.locator('#view [data-act="plan-save"]').click(); page.wait_for_timeout(300)
+        check("Plan: Speichern ohne Vorlage klappt", "Push neu" in page.inner_text("#view"))
         if full:
             for sub in ("Heute", "Plan", "Übungen"):
                 page.click('#nav button[data-tab="training"]')
