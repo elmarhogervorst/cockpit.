@@ -92,7 +92,7 @@ function planView(){
     body='<section class="pe"><div class="empty"><b>Ruhetag</b>An diesem Tag steht kein Training im Plan. Wähle „Training“, um das zu ändern.</div></section>';
   }else{
     body=dr.exercises.map((ex,i)=>{
-      const nWork=ex.sets.filter(x=>!x.warmup).length,nWarm=ex.sets.length-nWork;
+      const nWork=ex.sets.filter(x=>!x.warmup).length;
       const sets=ex.sets.map((s,j)=>{
         const nm=s.warmup?'Aufwärmsatz '+(j+1):'Satz '+workNo(ex.sets,j);
         return (s.warmup?'<span class="sn aw" title="Aufwärmsatz">AW</span>':'<span class="sn">'+workNo(ex.sets,j)+'</span>')
@@ -107,7 +107,7 @@ function planView(){
         +'<div class="pe-sets"><span class="hd">Satz</span><span class="hd">'+(ex.timed?'Sekunden':'Wiederholungen')+'</span><span class="hd">Gewicht kg</span><span></span>'+sets+'</div>'
         +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="pe-set-add" data-i="'+i+'">+ Satz</button>'
         +'<button type="button" class="btn sm" data-act="pe-warm-add" data-i="'+i+'">+ Aufwärmsatz</button></div>'
-        +(nWarm?'<p class="awnote">AW = Aufwärmsatz. Im Training bekommt er statt RPE den Anteil am Arbeitsgewicht und zählt nicht zu Volumen und Sätzen.</p>':'')+'</section>';
+        +'</section>';
     }).join('');
     body='<div class="stack" id="pe-list">'+body+'</div>';
     body+='<button type="button" class="btn dash" data-act="pe-ex-add">+ Übung aus der Bibliothek hinzufügen</button>';
