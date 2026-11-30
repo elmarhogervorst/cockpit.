@@ -48,16 +48,16 @@ const I={
 };
 
 /* ---------- Zustand ---------- */
-const S={profile:null,targets:null,exercises:[],plan:{},presets:[],days:{},wissen:{}};
+const S={profile:null,targets:null,exercises:[],plan:{},days:{},wissen:{}};
 const UI={
   tab:'overview',trainTab:'today',trainDate:null,nutDate:null,openEx:{},
-  planDate:null,planDraft:null,planDirty:false,planSrc:'own',planScope:null,planBase:'',editingPreset:null,wk:null,
+  planDate:null,planDraft:null,planDirty:false,planScope:null,planBase:'',wk:null,
   exFilter:'Alle',exSearch:'',exEdit:null,exForm:null,confirmDel:null,
   wOpen:{},wErr:false,
   mealOpen:{},repeatN:3,
   ciDate:null,actDate:null,actForm:{name:'',note:'',min:'',time:'',id:null},actOpen:false,nfDraft:null,tmEdit:null,tmDraft:null,actInfo:false,skipDraft:null,waterDate:null,waterSet:false,waterForm:null,animUntil:0,focusSel:null,dbOff:false,dbErr:null
 };
 const LOADED={};
-const KEYS=['profile','targets','exercises','presets','days'];
+const KEYS=['profile','targets','exercises','days'];
 const isReady=()=>KEYS.every(k=>LOADED[k]);
 try{const t=localStorage.getItem('cockpit.tab');if(['overview','training','nutrition','body'].includes(t))UI.tab=t;const tt=localStorage.getItem('cockpit.trainTab');if(['today','plan','library'].includes(tt))UI.trainTab=tt;}catch(e){}

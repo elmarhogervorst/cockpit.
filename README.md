@@ -26,7 +26,7 @@ js/
   07-ernaehrung.js    Reiter Ernährung (Mahlzeiten ansehen und löschen)
   08-aktivitaeten-wasser.js  Aktivitäten und Wasser
   09-training-heute.js  Training: heute
-  10-training-plan.js   Training: Plan und Vorlagen
+  10-training-plan.js   Training: Plan
   11-uebungsbibliothek.js  Training: Übungen
   12-wissen-daten.js  Reiter Wissen: Deine Daten (aktuelles Gewicht aus dem Check-in), nur Anzeige; weightCard() für den Verlauf auf der Übersicht
   13-wissen-sammlung.js  Reiter Wissen: Regelwerk von Claude als ein- und ausklappbare Blöcke, nur lesen
