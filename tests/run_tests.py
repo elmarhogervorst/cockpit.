@@ -138,6 +138,10 @@ def run(rows, today, label, full):
         page.locator("#view .seg button", has_text="Plan").first.click(); page.wait_for_timeout(300)
         page.locator('#view [data-act="pe-set-rm"]').first.click(); page.wait_for_timeout(200)
         page.locator('#view [data-act="plan-save"]').click(); page.wait_for_timeout(300)
+        # 2b3. Ernährung: kein Einheiten-Hinweis mehr über der Liste
+        page.click('#nav button[data-tab="nutrition"]'); page.wait_for_timeout(250)
+        check("Ernährung: Hinweis „Alle Angaben in Gramm“ ist weg, die Einträge bleiben", "Alle Angaben in Gramm" not in page.inner_text("#view") and page.locator(".gram-hint").count() == 0 and "Haferflocken" in page.inner_text("#view"))
+        page.click('#nav button[data-tab="training"]'); page.wait_for_timeout(200)
         # 2c. Plan: Reihenfolge der Übungen per Griff (Tastatur und Ziehen), wie in Einheiten
         names = lambda: page.evaluate("[...document.querySelectorAll('#pe-list .pex select')].map(s=>s.selectedOptions[0].textContent)")
         check("Plan: mit einer Übung gibt es keinen Griff", page.locator("#pe-list .exdrag").count() == 0 and page.locator('[data-act="pe-up"],[data-act="pe-down"]').count() == 0)
