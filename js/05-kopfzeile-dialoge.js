@@ -67,7 +67,7 @@ function setWeek(ws){
   UI.trainDate=ws===cur?null:addDays(ws,i);
   const np=addDays(ws,j);
   if(np!==UI.planDate){
-    UI.planDate=np;UI.planScope=null;
+    UI.planDate=np;
     if(UI.planDirty)toast('Ungespeicherte Änderungen verworfen');
     UI.planDraft=null;UI.planDirty=false;
   }

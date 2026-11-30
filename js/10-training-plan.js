@@ -2,23 +2,6 @@
 /* Reiter Training, Unterreiter Plan */
 /* ---------- Training: Plan ---------- */
 const planDateNow=()=>UI.planDate||(UI.planDate=TODAY());
-/* Geltungsbereich: nur dieser Tag ('week') oder wiederholt über mehrere Wochen ('repeat') */
-function scopeNow(){return UI.planScope==='repeat'?'repeat':'week';}
-const wksFromNow=date=>Math.round((fromIso(weekStart(date))-fromIso(curWeek()))/(7*864e5));
-/* Höchstens so viele Wiederholungen, wie die Planung (12 Wochen ab der aktuellen Woche) zulässt */
-const repeatMax=date=>Math.max(0,Math.min(PLAN_AHEAD_WEEKS,PLAN_AHEAD_WEEKS-wksFromNow(date)));
-function repeatN(date){const m=repeatMax(date);return Math.max(m?1:0,Math.min(m,Math.round(+UI.repeatN)||1));}
-/* Zieltage: der gewählte Tag plus n weitere Wochen, nur heute und Zukunft (die Vergangenheit bleibt unverändert) */
-function repeatDates(date){
-  const n=repeatN(date);
-  return Array.from({length:n+1},(_,k)=>addDays(date,7*k)).filter(d=>d>=TODAY());
-}
-const planSig=p=>p.kind==='rest'?'rest':JSON.stringify([p.name||'',cleanExercises(p.exercises||[])]);
-/* Zieltage (ohne den gewählten Tag selbst), an denen schon ein anderer Plan gilt */
-function repeatConflicts(date,doc){
-  const sig=planSig(doc);
-  return repeatDates(date).filter(d=>d!==date).map(d=>({d,cur:planFor(d)})).filter(x=>x.cur&&planSig(x.cur)!==sig);
-}
 function draftDoc(dr,key){
   if(dr.kind==='rest')return {day:key,kind:'rest',name:'Ruhetag',exercises:[]};
   return {day:key,kind:'training',name:(dr.name||'').trim()||'Training',exercises:cleanExercises(dr.exercises)};
@@ -34,7 +17,7 @@ function planDraft(){
 }
 function switchPlanDate(date){
   if(UI.planDirty)toast('Ungespeicherte Änderungen verworfen');
-  UI.planDate=date;UI.planDraft=null;UI.planDirty=false;UI.planScope=null;
+  UI.planDate=date;UI.planDraft=null;UI.planDirty=false;
 }
 function cleanExercises(list){
   const one=s=>Object.assign({reps:toNum(s.reps)||0,kg:toNum(s.kg)},s.warmup?{warmup:true}:{});
@@ -54,12 +37,11 @@ function planView(){
   const ws=viewWeek();
   let date=planDateNow();
   if(weekStart(date)!==ws){
-    UI.planDate=date=addDays(ws,DOW.indexOf(dowKey(date)));UI.planScope=null;
+    UI.planDate=date=addDays(ws,DOW.indexOf(dowKey(date)));
     UI.planDraft=null;UI.planDirty=false;
   }
   const key=dowKey(date),dr=planDraft(),rest=dr.kind==='rest';
   const hasEntry=!!planFor(date),missing=!hasEntry&&!UI.planDirty;
-  const scope=scopeNow(),nRep=repeatN(date),maxRep=repeatMax(date),ds=scope==='repeat'?repeatDates(date):[date];
   const dateTxt=DOW_LONG[key]+', '+fromIso(date).getDate()+'. '+MONTHS[fromIso(date).getMonth()];
   const chips=DOW.map((k,i)=>{
     const d=addDays(ws,i),p=planFor(d),nm=p?(p.kind==='rest'?'Ruhetag':p.name):'Kein Eintrag';
@@ -68,21 +50,9 @@ function planView(){
   const modeBtn=(a,l,on)=>'<button type="button" data-act="'+a+'" aria-pressed="'+on+'">'+l+'</button>';
   let top;
   {
-    let hint;
-    if(scope==='week')hint='Gilt nur für '+esc(dateTxt)+'.';
-    else if(!ds.length)hint='Alle gewählten Tage liegen in der Vergangenheit. Dort wird nichts geändert.';
-    else hint='Gilt für '+esc(shortDate(ds[0]))+' bis '+esc(shortDate(ds[ds.length-1]))+' ('+ds.length+(ds.length===1?' Woche':' Wochen')+', jeweils '+DOW_LONG[key]+'). '
-      +(date<TODAY()?'Vergangene Tage bleiben unverändert. ':'')+'Vorhandene Pläne an diesen Tagen werden überschrieben, das bestätigst du beim Speichern.';
     top='<section class="pe"><div style="display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end">'
       +'<div style="flex:1 1 240px;min-width:0"><label class="lbl" for="pe-name">Name des Trainings am '+esc(dateTxt)+'</label><input class="field" id="pe-name" data-live="pname" value="'+esc(rest?'Ruhetag':dr.name)+'" placeholder="Zum Beispiel: Push Day A"'+(rest||missing?' disabled':'')+'></div>'
       +'<div class="seg" role="group" aria-label="Art des Tages">'+modeBtn('pe-mode-own','Training',!rest&&!missing)+modeBtn('pe-mode-rest','Ruhetag',rest)+'</div></div>'
-      +'<div class="scope"><span class="kicker">Gilt für</span><div class="seg" role="group" aria-label="Geltungsbereich">'
-        +'<button type="button" data-act="plan-scope" data-v="week" aria-pressed="'+(scope==='week')+'">Nur diese Woche</button>'
-        +'<button type="button" data-act="plan-scope" data-v="repeat" aria-pressed="'+(scope==='repeat')+'"'+(maxRep<1?' disabled title="Weiter als 12 Wochen im Voraus kann nicht geplant werden"':'')+'>Wiederholen</button></div>'
-        +(scope==='repeat'&&maxRep>=1?'<div class="rep"><button type="button" class="iconb" data-act="rep-dec" aria-label="Eine Wiederholung weniger"'+(nRep<=1?' disabled':'')+'>–</button>'
-          +'<input class="field" id="rep-n" inputmode="numeric" data-bind="rep-n" value="'+nRep+'" aria-label="Anzahl Wiederholungen (maximal '+maxRep+')">'
-          +'<button type="button" class="iconb" data-act="rep-inc" aria-label="Eine Wiederholung mehr"'+(nRep>=maxRep?' disabled':'')+'>+</button><span class="repl">mal wiederholen</span></div>':'')
-        +'<p class="hint">'+hint+'</p></div>'
       +'</section>';
   }
   let body='';
@@ -114,23 +84,19 @@ function planView(){
   }
   const nEx=rest||missing?0:dr.exercises.length,nSets=rest||missing?0:planSets(dr),nWarmAll=rest||missing?0:dr.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.warmup).length,0);
   const sum=missing?'':'<span class="sum" id="pe-sum">'+nEx+(nEx===1?' Übung':' Übungen')+' · '+nSets+(nSets===1?' Satz':' Sätze')+(nWarmAll?' + '+nWarmAll+' AW':'')+'</span>';
-  const foot='<div class="pe-foot"><button type="button" class="btn pri" data-act="plan-save"'+(missing||(scope==='repeat'&&!ds.length)?' disabled':'')+'>'+(scope==='repeat'?'Plan für '+DOW_LONG[key]+' speichern ('+ds.length+(ds.length===1?' Woche':' Wochen')+')':'Plan für '+DOW_LONG[key]+' speichern')+'</button>'
+  const foot='<div class="pe-foot"><button type="button" class="btn pri" data-act="plan-save"'+(missing?' disabled':'')+'>Plan für '+DOW_LONG[key]+' speichern</button>'
       +(hasEntry?(UI.confirmDel==='plan:'+date?'<button type="button" class="btn armed" data-confirm data-act="plan-del">Eintrag wirklich löschen?</button>':'<button type="button" class="btn" data-confirm data-act="plan-del">Eintrag löschen</button>'):'')+sum+'</div>';
   return weekNavHtml()+'<div class="daychips" role="group" aria-label="Wochentage">'+chips+'</div>'
     +'<div class="stack">'+top+body+foot+'</div>';
 }
 const dirty=()=>{UI.planDirty=true;};
 ACT['plan-day']=t=>{switchPlanDate(t.dataset.d);render();};
-ACT['plan-scope']=t=>{UI.planScope=t.dataset.v==='repeat'?'repeat':'week';render();};
-ACT['rep-dec']=()=>{UI.repeatN=repeatN(planDateNow())-1;render();};
-ACT['rep-inc']=()=>{UI.repeatN=repeatN(planDateNow())+1;render();};
-BIND['rep-n']=t=>{UI.repeatN=Math.round(toNum(t.value))||1;render();};
 ACT['plan-del']=()=>{
   const date=planDateNow(),k='plan:'+date;
   if(UI.confirmDel!==k){UI.confirmDel=k;render();return;}
   UI.confirmDel=null;
   clearPlan(date);
-  UI.planDraft=null;UI.planDirty=false;UI.planScope=null;
+  UI.planDraft=null;UI.planDirty=false;
   render();toast('Eintrag für '+DOW_LONG[dowKey(date)]+', '+fromIso(date).getDate()+'. '+MONTHS[fromIso(date).getMonth()]+' gelöscht');
 };
 ACT['pe-mode-own']=()=>{
@@ -184,31 +150,12 @@ ACT['pe-ex-add']=()=>{
   dr.exercises.push({exerciseId:lib.id,name:lib.name,timed:!!lib.timed,sets:[1,2,3].map(()=>({reps:lib.timed?45:10,kg:null}))});
   dirty();render();
 };
-ACT['plan-save']=async()=>{
-  const date=planDateNow(),key=dowKey(date),dr=planDraft(),scope=scopeNow();
+ACT['plan-save']=()=>{
+  const date=planDateNow(),key=dowKey(date),dr=planDraft();
   if(dr.kind!=='rest'&&!dr.exercises.length){toast('Füge mindestens eine Übung hinzu');return;}
   const doc=draftDoc(dr,key);
   doc.updatedAt=new Date().toISOString();
   const label=DOW_LONG[key]+', '+fromIso(date).getDate()+'. '+MONTHS[fromIso(date).getMonth()];
-  if(scope==='repeat'){
-    const ds=repeatDates(date);
-    if(!ds.length){toast('Alle gewählten Tage liegen in der Vergangenheit');return;}
-    const cf=repeatConflicts(date,doc);
-    if(cf.length){
-      const nm=p=>p.kind==='rest'?'Ruhetag':(p.name||'Training');
-      const ok=await askConfirm({
-        title:'Vorhandene Pläne überschreiben?',
-        text:(cf.length===1?'An 1 Tag gilt schon ein anderer Plan.':'An '+cf.length+' Tagen gilt schon ein anderer Plan.')+' Beim Speichern werden diese ersetzt. Vergangene Tage bleiben unverändert.',
-        list:cf.map(x=>[shortDate(x.d),nm(x.cur)+' → '+nm(doc)]),
-        ok:'Überschreiben'
-      });
-      if(!ok)return;
-    }
-    ds.forEach(d=>{const x=clone(doc);x.day=dowKey(d);putPlan(d,x);});
-    UI.planDraft=null;UI.planDirty=false;
-    render();toast('Plan für '+DOW_LONG[key]+' gespeichert: '+ds.length+(ds.length===1?' Woche':' Wochen')+' bis '+shortDate(ds[ds.length-1]));
-    return;
-  }
   putPlan(date,doc);
   UI.planDraft=null;UI.planDirty=false;
   render();toast('Plan für '+label+' gespeichert');

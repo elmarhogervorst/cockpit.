@@ -51,10 +51,10 @@ const I={
 const S={profile:null,targets:null,exercises:[],plan:{},days:{},wissen:{}};
 const UI={
   tab:'overview',trainTab:'today',trainDate:null,nutDate:null,openEx:{},
-  planDate:null,planDraft:null,planDirty:false,planScope:null,planBase:'',wk:null,
+  planDate:null,planDraft:null,planDirty:false,planBase:'',wk:null,
   exFilter:'Alle',exSearch:'',exEdit:null,exForm:null,confirmDel:null,
   wOpen:{},wErr:false,
-  mealOpen:{},repeatN:3,
+  mealOpen:{},
   ciDate:null,actDate:null,actForm:{name:'',note:'',min:'',time:'',id:null},actOpen:false,nfDraft:null,tmEdit:null,tmDraft:null,actInfo:false,skipDraft:null,waterDate:null,waterSet:false,waterForm:null,animUntil:0,focusSel:null,dbOff:false,dbErr:null
 };
 const LOADED={};
