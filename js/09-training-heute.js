@@ -329,7 +329,7 @@ ACT['set-restore']=t=>{
   syncDone(w);saveDayLater(date,'workout',200);render();
 };
 
-/* ---------- Reihenfolge der Übungen (nur für diese Einheit, nicht im Plan) ----------
+/* ---------- Reihenfolge der Übungen (in der Einheit: nur für diese Einheit; im Plan: siehe moveRowTo) ----------
    Am Griff ziehen: solange gezogen wird, klappen alle Übungen zu, damit die Blöcke gleich hoch sind. Mit Pfeil hoch/runter geht es
    auch per Tastatur. Danach steht die neue Reihenfolge in workout.exercises. */
 function moveExercise(date,from,to){
@@ -343,12 +343,19 @@ function moveExercise(date,from,to){
   saveDay(date,{workout:w});
   return true;
 }
+/* Sortier-Kontext je nach Ort des Griffs: Einheit (#exc-list, Karten .exc) oder Plan (#pe-list, Karten .pex).
+   Beide nutzen dieselbe Ziehen- und Tastatur-Logik; nur Ziel und Sperre unterscheiden sich. */
+function sortCtx(h){
+  if(h.closest('#pe-list'))return {sel:'.pex',listSel:'#pe-list',locked:()=>false,move:(from,to)=>moveRowTo(from,to)};
+  const date=UI.trainDate||TODAY();
+  return {sel:'.exc',listSel:'#exc-list',locked:()=>wLocked(date),move:(from,to)=>moveExercise(date,from,to)};
+}
 $('#view').addEventListener('keydown',e=>{
   const h=e.target.closest&&e.target.closest('.exdrag');
   if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
   e.preventDefault();
-  const date=UI.trainDate||TODAY(),i=+h.dataset.drag,to=i+(e.key==='ArrowUp'?-1:1);
-  if(moveExercise(date,i,to)){
+  const cx=sortCtx(h),i=+h.dataset.drag,to=i+(e.key==='ArrowUp'?-1:1);
+  if(cx.move(i,to)){
     const sel='.exdrag[data-drag="'+to+'"]';
     keepFocus(sel);render();
     /* ein Neuzeichnen durch die Synchronisierung darf den Fokus nicht verschlucken */
@@ -358,8 +365,8 @@ $('#view').addEventListener('keydown',e=>{
 $('#view').addEventListener('pointerdown',e=>{
   const h=e.target.closest&&e.target.closest('.exdrag');
   if(!h||(e.pointerType==='mouse'&&e.button!==0))return;
-  const date=UI.trainDate||TODAY();if(wLocked(date))return;
-  const card=h.closest('.exc'),list=$('#exc-list');if(!card||!list)return;
+  const cx=sortCtx(h);if(cx.locked())return;
+  const card=h.closest(cx.sel),list=$(cx.listSel);if(!card||!list)return;
   e.preventDefault();
   const from=+card.dataset.i,pid=e.pointerId;
   UI.animUntil=Date.now()+120000;
@@ -381,10 +388,10 @@ $('#view').addEventListener('pointerdown',e=>{
   const end=ev=>{
     if(ev.pointerId!==pid)return;
     window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
-    const order=[...list.querySelectorAll('.exc')].map(c=>+c.dataset.i),to=order.indexOf(from);
+    const order=[...list.querySelectorAll(cx.sel)].map(c=>+c.dataset.i),to=order.indexOf(from);
     UI.animUntil=0;
     list.classList.remove('sorting');card.classList.remove('lift');
-    if(moveExercise(date,from,to)){render();toast('Reihenfolge geändert');}
+    if(cx.move(from,to)){render();toast('Reihenfolge geändert');}
     else render();
   };
   window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);

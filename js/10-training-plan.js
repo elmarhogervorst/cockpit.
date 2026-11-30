@@ -100,7 +100,8 @@ function planView(){
         +'<input class="field" inputmode="decimal" aria-label="Gewicht '+nm+'" data-bind="pe-set" data-f="kg" data-i="'+i+'" data-j="'+j+'" value="'+esc(inputNum(s.kg))+'" placeholder="–">'
         +'<button type="button" class="iconb" data-act="pe-set-rm" data-i="'+i+'" data-j="'+j+'" aria-label="'+nm+' entfernen"'+(!s.warmup&&nWork<2?' disabled':'')+'>–</button>';
       }).join('');
-      return '<section class="pe"><div class="pe-h"><div class="ord"><button type="button" data-act="pe-up" data-i="'+i+'" aria-label="Nach oben"'+(i===0?' disabled':'')+'>▲</button><button type="button" data-act="pe-down" data-i="'+i+'" aria-label="Nach unten"'+(i===dr.exercises.length-1?' disabled':'')+'>▼</button></div>'
+      const grip=dr.exercises.length<2?'':'<button type="button" class="exdrag" data-drag="'+i+'" aria-label="'+esc(ex.name)+' verschieben" title="Zum Verschieben ziehen (oder Pfeil hoch/runter)">'+I.grip+'</button>';
+      return '<section class="pe pex" data-i="'+i+'"><div class="pe-h">'+grip
         +'<div class="gr"><span class="kicker">Übung '+(i+1)+'</span><select class="field" data-bind="pe-ex" data-i="'+i+'" aria-label="Übung '+(i+1)+'">'+exOptions(ex)+'</select></div>'
         +'<button type="button" class="iconb" data-act="pe-ex-rm" data-i="'+i+'" aria-label="Übung entfernen">'+I.close+'</button></div>'
         +'<div class="pe-sets"><span class="hd">Satz</span><span class="hd">'+(ex.timed?'Sekunden':'Wiederholungen')+'</span><span class="hd">Gewicht kg</span><span></span>'+sets+'</div>'
@@ -108,6 +109,7 @@ function planView(){
         +'<button type="button" class="btn sm" data-act="pe-warm-add" data-i="'+i+'">+ Aufwärmsatz</button></div>'
         +(nWarm?'<p class="awnote">AW = Aufwärmsatz. Im Training bekommt er statt RPE den Anteil am Arbeitsgewicht und zählt nicht zu Volumen und Sätzen.</p>':'')+'</section>';
     }).join('');
+    body='<div class="stack" id="pe-list">'+body+'</div>';
     body+='<button type="button" class="btn dash" data-act="pe-ex-add">+ Übung aus der Bibliothek hinzufügen</button>';
   }
   const nEx=rest||missing?0:dr.exercises.length,nSets=rest||missing?0:planSets(dr),nWarmAll=rest||missing?0:dr.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.warmup).length,0);
@@ -167,13 +169,14 @@ ACT['pe-set-rm']=t=>{
   ex.sets.splice(+t.dataset.j,1);dirty();render();
 };
 ACT['pe-ex-rm']=t=>{planDraft().exercises.splice(+t.dataset.i,1);dirty();render();};
-function moveEx(i,d){
-  const a=planDraft().exercises,j=i+d;
-  if(j<0||j>=a.length)return;
-  const x=a[i];a[i]=a[j];a[j]=x;dirty();render();
+/* Reihenfolge im Plan ändern (Ziehen und Tastatur laufen über sortCtx in 09-training-heute.js); gespeichert wird erst mit „Plan speichern“ */
+function moveRowTo(from,to){
+  const a=planDraft().exercises;
+  if(from===to||from<0||to<0||from>=a.length||to>=a.length)return false;
+  a.splice(to,0,a.splice(from,1)[0]);
+  dirty();
+  return true;
 }
-ACT['pe-up']=t=>moveEx(+t.dataset.i,-1);
-ACT['pe-down']=t=>moveEx(+t.dataset.i,1);
 ACT['pe-ex-add']=()=>{
   if(!S.exercises.length){toast('Lege zuerst Übungen in der Bibliothek an');UI.trainTab='library';render();return;}
   const dr=planDraft(),used=new Set(dr.exercises.map(e=>e.name));
